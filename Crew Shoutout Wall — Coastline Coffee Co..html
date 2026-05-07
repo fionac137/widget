@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crew Shoutout Wall — Coastline Coffee Co.</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --roast: #1C1410;
+    --crema: #C4783A;
+    --espresso: #A85E28;
+    --oat: #F5ECD7;
+    --sea: #5B8C7A;
+    --mid: #7A6050;
+    --card-bg: #FFFDF9;
+    --border: #E8DFD0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--roast);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  .widget {
+    width: 100%;
+    max-width: 480px;
+    padding: 0;
+    position: relative;
+  }
+
+  /* Header */
+  .widget-header {
+    background: var(--roast);
+    padding: 18px 20px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 0.5px solid rgba(255,255,255,0.08);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--crema);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-mark svg {
+    width: 16px;
+    height: 16px;
+    fill: var(--oat);
+  }
+
+  .widget-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    color: var(--oat);
+    letter-spacing: 0.2px;
+  }
+
+  .widget-sub {
+    font-size: 11px;
+    color: var(--mid);
+    margin-top: 1px;
+  }
+
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    color: var(--sea);
+    letter-spacing: 1.5px;
+    font-weight: 500;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sea);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  /* Card stage */
+  .card-stage {
+    position: relative;
+    height: 260px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #231810 0%, #1a100c 100%);
+  }
+
+  /* Subtle grain texture overlay */
+  .card-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .shoutout-card {
+    position: absolute;
+    inset: 20px;
+    background: var(--card-bg);
+    border-radius: 14px;
+    border: 0.5px solid var(--border);
+    padding: 22px 22px 18px;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+    transition: opacity 0.55s cubic-bezier(0.4,0,0.2,1), transform 0.55s cubic-bezier(0.4,0,0.2,1);
+    z-index: 1;
+  }
+
+  .shoutout-card.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .shoutout-card.exiting {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.97);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 500;
+    flex-shrink: 0;
+    font-family: 'DM Sans', sans-serif;
+    border: 2px solid var(--border);
+  }
+
+  .card-person {
+    flex: 1;
+  }
+
+  .person-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    color: var(--roast);
+    line-height: 1.2;
+  }
+
+  .person-role {
+    font-size: 12px;
+    color: var(--mid);
+    margin-top: 2px;
+  }
+
+  .shoutout-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 20px;
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .quote-mark {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    color: var(--crema);
+    line-height: 0.6;
+    margin-bottom: 6px;
+    display: block;
+    opacity: 0.4;
+  }
+
+  .shoutout-text {
+    font-size: 13.5px;
+    color: #3A2C22;
+    line-height: 1.65;
+    flex: 1;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 0.5px solid var(--border);
+  }
+
+  .from-label {
+    font-size: 11px;
+    color: var(--mid);
+  }
+
+  .from-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--roast);
+  }
+
+  .card-date {
+    font-size: 11px;
+    color: var(--mid);
+  }
+
+  /* Controls */
+  .controls {
+    background: var(--roast);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 0.5px solid rgba(255,255,255,0.06);
+  }
+
+  .dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .dot.active {
+    background: var(--crema);
+    width: 18px;
+    border-radius: 3px;
+  }
+
+  .nav-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .nav-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 0.5px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.05);
+    color: var(--oat);
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .nav-btn:hover {
+    background: var(--crema);
+    border-color: var(--crema);
+  }
+
+  .nav-btn svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* CTA footer */
+  .widget-footer {
+    background: rgba(255,255,255,0.03);
+    border-top: 0.5px solid rgba(255,255,255,0.06);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .shoutout-count {
+    font-size: 12px;
+    color: var(--mid);
+  }
+
+  .shoutout-count span {
+    color: var(--crema);
+    font-weight: 500;
+  }
+
+  .nominate-btn {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--oat);
+    background: var(--crema);
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .nominate-btn:hover {
+    background: var(--espresso);
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    height: 2px;
+    background: rgba(255,255,255,0.06);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    background: var(--crema);
+    width: 0%;
+    transition: width linear;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="widget">
+
+  <!-- Header -->
+  <div class="widget-header">
+    <div class="header-left">
+      <div class="logo-mark">
+        <!-- Coffee cup icon -->
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5 8h14l-1.5 9H6.5L5 8zM8 8V6c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2M19 10h1.5a1.5 1.5 0 010 3H19"/>
+        </svg>
+      </div>
+      <div>
+        <div class="widget-title">Crew shoutouts</div>
+        <div class="widget-sub">Coastline Coffee Co.</div>
+      </div>
+    </div>
+    <div class="live-badge">
+      <div class="live-dot"></div>
+      LIVE
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Card stage -->
+  <div class="card-stage" id="cardStage"></div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="dots" id="dots"></div>
+    <div class="nav-btns">
+      <button class="nav-btn" onclick="prev()" aria-label="Previous shoutout">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="nav-btn" onclick="next()" aria-label="Next shoutout">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="widget-footer">
+    <div class="shoutout-count">Showing <span id="countDisplay">1 of 6</span> this month</div>
+    <button class="nominate-btn" onclick="nominateClick()">Give a shoutout</button>
+  </div>
+
+</div>
+
+<script>
+const shoutouts = [
+  {
+    name: "Priya Sharma",
+    initials: "PS",
+    role: "Senior Barista · Berry cafe",
+    avatar_bg: "#FAECE7",
+    avatar_text: "#712B13",
+    badge_label: "Above & beyond",
+    badge_bg: "#FEF3C7",
+    badge_color: "#633806",
+    text: "Priya stepped up to solo-run the Berry opening last Tuesday when we were two staff down — not a single complaint from guests and she still hit our best Wednesday morning cover count this month. Absolute legend.",
+    from_label: "From",
+    from_name: "Ben Tran, Operations",
+    date: "2 May"
+  },
+  {
+    name: "Marcus Webb",
+    initials: "MW",
+    role: "Kitchen hand · Kiama cafe",
+    avatar_bg: "#E1F5EE",
+    avatar_text: "#085041",
+    badge_label: "Team spirit",
+    badge_bg: "#E1F5EE",
+    badge_color: "#085041",
+    text: "Marcus has quietly been mentoring our two new kitchen starters without being asked — teaching them prep techniques, keeping the vibe positive. Both have said he's the reason they felt confident so quickly.",
+    from_label: "From",
+    from_name: "Jess Nguyen, People & Culture",
+    date: "30 Apr"
+  },
+  {
+    name: "Amara Osei",
+    initials: "AO",
+    role: "Cafe supervisor · Gerringong",
+    avatar_bg: "#EDE9FE",
+    avatar_text: "#26215C",
+    badge_label: "Guest hero",
+    badge_bg: "#EDE9FE",
+    badge_color: "#26215C",
+    text: "A guest left a Google review calling Amara out by name — said she remembered their order from three weeks ago, asked how their daughter's wedding went, and made them feel like a regular on their first visit back. That's Coastline at its best.",
+    from_label: "From",
+    from_name: "Mia Caruso, CEO",
+    date: "28 Apr"
+  },
+  {
+    name: "Tom Hardie",
+    initials: "TH",
+    role: "Head Roaster · Wollongong",
+    avatar_bg: "#FEF3C7",
+    avatar_text: "#633806",
+    badge_label: "Craft excellence",
+    badge_bg: "#FEF3C7",
+    badge_color: "#633806",
+    text: "Tom ran three late evenings of roast trials to nail the winter blend profile without being asked — and the result is genuinely the best seasonal espresso we've put out. The cafes have noticed. Guests have noticed. Thank you Tom.",
+    from_label: "From",
+    from_name: "Mia Caruso, CEO",
+    date: "25 Apr"
+  },
+  {
+    name: "Lily Tran",
+    initials: "LT",
+    role: "Barista · Nowra cafe",
+    avatar_bg: "#FAECE7",
+    avatar_text: "#993C1D",
+    badge_label: "Newcomer star",
+    badge_bg: "#FAECE7",
+    badge_color: "#993C1D",
+    text: "Three weeks in and Lily is already getting guests asking if she'll be on tomorrow. She's absorbed every bit of training, asks brilliant questions, and brings a warmth to the counter that's infectious. Really glad she's on the team.",
+    from_label: "From",
+    from_name: "Ben Tran, Operations",
+    date: "22 Apr"
+  },
+  {
+    name: "Lena Park",
+    initials: "LP",
+    role: "Marketing coordinator · HQ",
+    avatar_bg: "#E1F5EE",
+    avatar_text: "#085041",
+    badge_label: "Quick thinking",
+    badge_bg: "#E1F5EE",
+    badge_color: "#085041",
+    text: "Lena spotted a social media post about Coastline going viral on a Saturday morning and had a response strategy drafted before anyone at HQ had even opened their laptops. Turned a potential issue into a great brand moment.",
+    from_label: "From",
+    from_name: "Jess Nguyen, People & Culture",
+    date: "19 Apr"
+  }
+];
+
+let current = 0;
+let autoTimer = null;
+const INTERVAL = 6000;
+
+const stage = document.getElementById('cardStage');
+const dotsEl = document.getElementById('dots');
+const progressFill = document.getElementById('progressFill');
+const countDisplay = document.getElementById('countDisplay');
+
+function buildDots() {
+  dotsEl.innerHTML = '';
+  shoutouts.forEach((_, i) => {
+    const d = document.createElement('button');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.setAttribute('aria-label', 'Shoutout ' + (i+1));
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  });
+}
+
+function buildCard(data, visible) {
+  const card = document.createElement('div');
+  card.className = 'shoutout-card' + (visible ? ' visible' : '');
+  card.innerHTML = `
+    <div class="card-top">
+      <div class="avatar" style="background:${data.avatar_bg};color:${data.avatar_text}">${data.initials}</div>
+      <div class="card-person">
+        <div class="person-name">${data.name}</div>
+        <div class="person-role">${data.role}</div>
+        <span class="shoutout-badge" style="background:${data.badge_bg};color:${data.badge_color}">
+          ✦ ${data.badge_label}
+        </span>
+      </div>
+    </div>
+    <span class="quote-mark">"</span>
+    <p class="shoutout-text">${data.text}</p>
+    <div class="card-footer">
+      <div>
+        <div class="from-label">${data.from_label}</div>
+        <div class="from-name">${data.from_name}</div>
+      </div>
+      <div class="card-date">${data.date}</div>
+    </div>
+  `;
+  return card;
+}
+
+function updateDots(idx) {
+  dotsEl.querySelectorAll('.dot').forEach((d, i) => {
+    d.classList.toggle('active', i === idx);
+  });
+}
+
+function updateCount(idx) {
+  countDisplay.textContent = (idx + 1) + ' of ' + shoutouts.length;
+}
+
+function startProgress() {
+  progressFill.style.transition = 'none';
+  progressFill.style.width = '0%';
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      progressFill.style.transition = `width ${INTERVAL}ms linear`;
+      progressFill.style.width = '100%';
+    });
+  });
+}
+
+function goTo(idx, instant) {
+  clearTimeout(autoTimer);
+  const oldCard = stage.querySelector('.shoutout-card.visible');
+  if (oldCard) {
+    oldCard.classList.remove('visible');
+    oldCard.classList.add('exiting');
+    setTimeout(() => oldCard.remove(), 560);
+  }
+  current = (idx + shoutouts.length) % shoutouts.length;
+  const newCard = buildCard(shoutouts[current], false);
+  stage.appendChild(newCard);
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => newCard.classList.add('visible'));
+  });
+  updateDots(current);
+  updateCount(current);
+  startProgress();
+  autoTimer = setTimeout(() => goTo(current + 1), INTERVAL);
+}
+
+function next() { goTo(current + 1); }
+function prev() { goTo(current - 1); }
+
+function nominateClick() {
+  alert('In your live Staffbase environment, this button would link to a nomination form or the Weekly Pour submission page.');
+}
+
+buildDots();
+goTo(0);
+</script>
+</body>
+</html>
